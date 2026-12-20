@@ -24,6 +24,7 @@ main{padding:4px 16px 40px;max-width:720px;margin:0 auto}
 .h{font-weight:700;color:var(--blue)}
 .t{font:15.5px/1.6 Georgia,serif;margin-top:6px;white-space:pre-line}
 .art button{margin-top:8px;margin-right:14px;border:0;background:none;color:var(--mut);font-size:13px;padding:0}
+.row{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;font-size:15px}.row b{color:var(--blue)}.rt{font:15.5px/1.6 Georgia,serif;white-space:pre-line;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .hint,.warn{color:var(--mut);font-size:13px;margin:10px 0}
 .warn{border-top:1px solid var(--line);padding-top:12px;margin-top:24px}
 .ex{display:flex;flex-wrap:wrap;gap:8px}.ex button{border:1px dashed var(--mut);background:none;color:var(--ink);border-radius:8px;padding:6px 10px;font-size:14px}
@@ -51,10 +52,11 @@ function card(a,full){
  return '<div class="art"><div class="h">ст. '+esc(a[1])+' '+a[0]+(a[2]?' — '+esc(a[2]):'')+'</div><div class="t">'+esc(cut?t.slice(0,LIM)+"…":t)+'</div>'+(cut?'<button data-f="1">Показати повністю</button>':'')+'<button data-c="1">Копіювати</button></div>';
 }
 var shown=[];
+function browse(){var h='';D.forEach(function(a,i){if(cur==="ВСІ"||a[0]===cur)h+='<div class="row" data-i="'+i+'"><b>ст. '+esc(a[1])+' '+a[0]+'</b> '+esc(a[2])+'</div>'});return h}
 function show(list,full){shown=list;document.getElementById("out").innerHTML=list.map(function(a){return card(a,full)}).join("")}
 function render(){
  var raw=document.getElementById("q").value.trim(),out=document.getElementById("out"),list;
- if(!raw){out.innerHTML='<div class="hint">Напишіть номер статті і кодекс, наприклад «125 ККУ», або слово з тексту. Приклади:</div><div class="ex"><button>125 ККУ</button><button>130 КУпАП</button><button>29 Конституція</button><button>крадіжка</button></div>';shown=[];return}
+ if(!raw){out.innerHTML='<div class="hint">Напишіть номер статті і кодекс, наприклад «125 ККУ», або слово з тексту. Приклади:</div><div class="ex"><button>125 ККУ</button><button>130 КУпАП</button><button>29 Конституція</button><button>крадіжка</button></div><div class="hint">Усі статті (натисніть на статтю, щоб відкрити текст):</div>'+browse();shown=[];return}
  var p=parse(raw.toLowerCase());
  if(p.num&&(p.code||raw.replace(/[\d\s.\-ст]/gi,"").length<3)){
   list=D.filter(function(a){return a[1]===p.num&&(!p.code||a[0]===p.code)&&(cur==="ВСІ"||a[0]===cur||p.code)});
@@ -78,7 +80,8 @@ var tabs=document.getElementById("tabs");
 });
 document.getElementById("q").addEventListener("input",render);
 document.getElementById("out").addEventListener("click",function(e){
- var t=e.target,card=t.closest(".art");
+ var t=e.target,card=t.closest(".art"),row=t.closest(".row");
+ if(row&&!t.closest(".rt")){var nx=row.querySelector(".rt");if(nx)nx.remove();else{var d=document.createElement("div");d.className="rt";d.textContent=D[row.dataset.i][3];row.appendChild(d)}return}
  if(t.dataset.f&&card){var i=Array.prototype.indexOf.call(document.querySelectorAll("#out .art"),card),a=shown[i];if(a){card.querySelector(".t").textContent=a[3];t.remove()}}
  else if(t.dataset.c&&card){try{navigator.clipboard.writeText(card.querySelector(".h").textContent+"\n"+card.querySelector(".t").textContent);t.textContent="Скопійовано"}catch(x){}}
  else if(t.parentNode&&t.parentNode.className==="ex"){document.getElementById("q").value=t.textContent;render()}
