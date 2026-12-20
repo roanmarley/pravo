@@ -12,32 +12,73 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
 body{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-header{padding:16px 16px 6px}
+header{padding:16px 16px 6px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 h1{margin:0;font:700 22px Georgia,serif}.sub{color:var(--mut);font-size:13px}
+#tb{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:14px;flex:none}
 .search{position:sticky;top:0;background:var(--bg);padding:8px 16px 10px;z-index:5}
-input{width:100%;padding:13px 14px;font-size:16px;border:2px solid var(--blue);border-radius:10px;background:var(--card);color:var(--ink)}
+input[type=search],input[type=password],input[type=text]{width:100%;padding:13px 14px;font-size:16px;border:2px solid var(--blue);border-radius:10px;background:var(--card);color:var(--ink)}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 0}
 .tabs button{flex:none;padding:7px 13px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font-size:14px}
 .tabs button.on{background:var(--blue);color:var(--bg);border-color:var(--blue)}
 main{padding:4px 16px 40px;max-width:720px;margin:0 auto}
+#tools{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0 12px}
+#tools h3{margin:10px 0 4px;font-size:15px}#tools h3:first-child{margin-top:0}
+#tools button,.fl{display:inline-block;margin:4px 6px 4px 0;padding:9px 12px;border:1px solid var(--blue);border-radius:8px;background:none;color:var(--blue);font-size:14px}
+#tools input[type=file]{display:none}
+#st{font-size:13px;color:var(--mut);margin-top:6px;white-space:pre-line}
 .art{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:8px;padding:12px 14px;margin:10px 0}
 .h{font-weight:700;color:var(--blue)}
 .t{font:15.5px/1.6 Georgia,serif;margin-top:6px;white-space:pre-line}
-.art button{margin-top:8px;margin-right:14px;border:0;background:none;color:var(--mut);font-size:13px;padding:0}
-.row{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;font-size:15px}.row b{color:var(--blue)}.rt{font:15.5px/1.6 Georgia,serif;white-space:pre-line;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.art button,.rt button{margin-top:8px;margin-right:14px;border:0;background:none;color:var(--mut);font-size:13px;padding:0}
+.row{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;font-size:15px}.row b{color:var(--blue)}
+.rt{font:15.5px/1.6 Georgia,serif;white-space:pre-line;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.ex2{margin-top:10px;padding:8px 10px;background:rgba(217,154,31,.14);border-radius:6px;font:14.5px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+.info{background:var(--card);border-left:5px solid var(--blue);padding:10px 12px;border-radius:8px;margin:10px 0;font-size:14.5px}
 .hint,.warn{color:var(--mut);font-size:13px;margin:10px 0}
 .warn{border-top:1px solid var(--line);padding-top:12px;margin-top:24px}
-.ex{display:flex;flex-wrap:wrap;gap:8px}.ex button{border:1px dashed var(--mut);background:none;color:var(--ink);border-radius:8px;padding:6px 10px;font-size:14px}
 </style></head><body>
-<header><h1>Право UA</h1><div class="sub" id="cnt"></div></header>
+<header><div><h1>Право UA</h1><div class="sub" id="cnt"></div></div><button id="tb">＋ Файли / ШІ</button></header>
 <div class="search"><input id="q" type="search" placeholder="Напр.: 125 ККУ, ст. 130 КУпАП, крадіжка" autocomplete="off"><div class="tabs" id="tabs"></div></div>
-<main><div id="out"></div><div class="warn">Тексти взято з zakon.rada.gov.ua на момент збірки. Закони змінюються — для офіційного використання звіряйте з сайтом Верховної Ради.</div></main>
-<script src="data.js"></script>
+<main>
+<div id="tools">
+<h3>Додати свій файл</h3>
+<div class="hint">PDF (з текстом, не скан), TXT або HTML. Програма знайде всі «Стаття N» і додасть закон окремою вкладкою. Файл лишається тільки на вашому телефоні.</div>
+<label class="fl">Обрати файл<input id="file" type="file" accept=".pdf,.txt,.html,.htm,.md"></label>
+<h3>Пояснення від ШІ (безкоштовно)</h3>
+<div class="hint">Ключ Gemini з aistudio.google.com/apikey. Зберігається лише на цьому пристрої. Не вводьте його на чужому телефоні.</div>
+<input id="key" type="password" placeholder="Ключ Gemini (AIza...)" autocomplete="off">
+<button id="ksave">Зберегти ключ</button>
+<button id="all">Пояснити всі статті обраної вкладки</button>
+<button id="stop">Зупинити</button>
+<div class="hint">Оберіть вкладку закону зі списку вище, потім натисніть «Пояснити всі». Безкоштовний ліміт обмежений: якщо зупиниться, продовжіть пізніше. Пояснення з'являться біля статей.</div>
+<h3>Інше</h3>
+<button id="clr">Видалити мої файли та пояснення</button>
+<div id="st"></div>
+</div>
+<div id="out"></div>
+<div class="warn">Тексти взято з zakon.rada.gov.ua на момент збірки. Закони змінюються — для офіційного використання звіряйте з сайтом Верховної Ради. Пояснення ШІ можуть містити помилки.</div></main>
+<script src="data.js"></script><script src="explain.js"></script>
 <script>
-var D=window.DATA,N=window.NAMES,cur="ВСІ",LIM=300,codes=Object.keys(N);
+var DN={КОН:'Конституція',ЗНП:'Закон Про Національну поліцію'},E=window.EXPL||{},EA=window.EXPLAI||{},I=window.INFO||{},D=window.DATA.slice(),N=Object.assign({},window.NAMES),UE={},custom=[],cur="ВСІ",LIM=300,shown=[],stopAll=false;
+var GB="https://generativelanguage.googleapis.com/v1beta/";
+var PROMPT="Для кожної статті нижче поясни українською простими словами для студента-початківця, що вона означає. 2–3 речення на статтю. Не повторюй текст, не вигадуй деталей, яких немає в тексті, не наводь суми штрафів, якщо їх немає в тексті. Формат відповіді СУВОРО: для кожної статті рядок '### N' (номер статті), а під ним пояснення.\n\n";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
-document.getElementById("cnt").textContent="Статей у базі: "+D.length;
+function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function lab(c){return DN[c]||c}
+function say(t){$("st").textContent=t}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function gkey(){try{return localStorage.getItem("gkey")||""}catch(e){return""}}
+function exText(a){var k=a[0]+"|"+a[1];return E[k]?["Простими словами:",E[k]]:EA[k]?["Пояснення (створено ШІ, звіряйте з текстом):",EA[k]]:UE[k]?["Пояснення (створено ШІ, звіряйте з текстом):",UE[k]]:null}
+function ex(a){var x=exText(a);if(x)return '<div class="ex2"><b>'+x[0]+'</b> '+esc(x[1])+'</div>';
+ return (gkey()&&a[3].indexOf("втратила чинність")<0)?'<button class="ai" data-k="'+esc(a[0]+"|"+a[1])+'">Пояснити (ШІ)</button>':""}
+function find(k){var p=k.split("|");for(var i=0;i<D.length;i++)if(D[i][0]===p[0]&&D[i][1]===p.slice(1).join("|"))return D[i]}
+/* сховище */
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open("pravo",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function kvGet(k){return idb().then(function(db){return new Promise(function(res){var q=db.transaction("kv").objectStore("kv").get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){res(undefined)}})}).catch(function(){})}
+function kvSet(k,v){return idb().then(function(db){return new Promise(function(res){var t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=res;t.onerror=res})}).catch(function(){})}
+function addLaw(l){DN[l.code]=l.name;N[l.code]=l.name;l.arts.forEach(function(a){D.push([l.code,a[0],a[1],a[2]])})}
+/* пошук */
 function parse(raw){
  var t=raw.toLowerCase(),code=null,m=t.match(/(\d+(?:[.\-]\d+)?)/);
  if(/кпк|процесуал/.test(t))code="КПК";
@@ -49,14 +90,14 @@ function parse(raw){
 }
 function card(a,full){
  var t=a[3],cut=!full&&t.length>LIM;
- return '<div class="art"><div class="h">ст. '+esc(a[1])+' '+a[0]+(a[2]?' — '+esc(a[2]):'')+'</div><div class="t">'+esc(cut?t.slice(0,LIM)+"…":t)+'</div>'+(cut?'<button data-f="1">Показати повністю</button>':'')+'<button data-c="1">Копіювати</button></div>';
+ return '<div class="art"><div class="h">ст. '+esc(a[1])+' '+esc(lab(a[0]))+(a[2]?' — '+esc(a[2]):'')+'</div><div class="t">'+esc(cut?t.slice(0,LIM)+"…":t)+'</div>'+(cut?'<button data-f="1">Показати повністю</button>':'')+ex(a)+'<button data-c="1">Копіювати</button></div>';
 }
-var shown=[];
-function browse(){var h='';D.forEach(function(a,i){if(cur==="ВСІ"||a[0]===cur)h+='<div class="row" data-i="'+i+'"><b>ст. '+esc(a[1])+' '+a[0]+'</b> '+esc(a[2])+'</div>'});return h}
-function show(list,full){shown=list;document.getElementById("out").innerHTML=list.map(function(a){return card(a,full)}).join("")}
+function browse(){var h='';D.forEach(function(a,i){if(cur==="ВСІ"||a[0]===cur)h+='<div class="row" data-i="'+i+'"><b>ст. '+esc(a[1])+' '+esc(lab(a[0]))+'</b> '+esc(a[2])+'</div>'});return h}
+function show(list,full){shown=list;$("out").innerHTML=list.map(function(a){return card(a,full)}).join("")}
 function render(){
- var raw=document.getElementById("q").value.trim(),out=document.getElementById("out"),list;
- if(!raw){out.innerHTML='<div class="hint">Напишіть номер статті і кодекс, наприклад «125 ККУ», або слово з тексту. Приклади:</div><div class="ex"><button>125 ККУ</button><button>130 КУпАП</button><button>29 Конституція</button><button>крадіжка</button></div><div class="hint">Усі статті (натисніть на статтю, щоб відкрити текст):</div>'+browse();shown=[];return}
+ $("cnt").textContent="Статей у базі: "+D.length;
+ var raw=$("q").value.trim(),out=$("out"),list;
+ if(!raw){out.innerHTML=(I[cur]?'<div class="info">'+esc(I[cur])+'</div>':'<div class="hint">Напишіть номер статті і кодекс, наприклад «125 ККУ», або слово з тексту. Або оберіть закон і відкрийте статтю зі списку.</div>')+browse();shown=[];return}
  var p=parse(raw.toLowerCase());
  if(p.num&&(p.code||raw.replace(/[\d\s.\-ст]/gi,"").length<3)){
   list=D.filter(function(a){return a[1]===p.num&&(!p.code||a[0]===p.code)&&(cur==="ВСІ"||a[0]===cur||p.code)});
@@ -72,19 +113,99 @@ function render(){
  var more=list.length>40;show(list.slice(0,40),false);
  if(more)out.insertAdjacentHTML("afterbegin",'<div class="hint">Знайдено '+list.length+', показано перші 40. Уточніть запит.</div>');
 }
-var tabs=document.getElementById("tabs");
-["ВСІ"].concat(codes).forEach(function(c){
- var b=document.createElement("button");b.textContent=c==="ВСІ"?"Усі":c==="КОН"?"Конституція":c;if(c===cur)b.className="on";
- b.onclick=function(){cur=c;Array.prototype.forEach.call(tabs.children,function(x){x.className=""});b.className="on";render()};
- tabs.appendChild(b);
-});
-document.getElementById("q").addEventListener("input",render);
-document.getElementById("out").addEventListener("click",function(e){
+function buildTabs(){
+ var tabs=$("tabs");tabs.innerHTML="";
+ ["ВСІ"].concat(Object.keys(N)).forEach(function(c){
+  var b=document.createElement("button");b.textContent=c==="ВСІ"?"Усі":lab(c);if(c===cur)b.className="on";
+  b.onclick=function(){cur=c;buildTabs();render()};tabs.appendChild(b);
+ });
+}
+/* файли */
+function loadPdfjs(){return new Promise(function(res,rej){if(window.pdfjsLib)return res();var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";res()};s.onerror=function(){rej(new Error("не завантажилась бібліотека PDF (потрібен інтернет)"))};document.head.appendChild(s)})}
+async function readPdf(f){
+ await loadPdfjs();var pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,out=[];
+ for(var p=1;p<=pdf.numPages;p++){
+  var c=await(await pdf.getPage(p)).getTextContent(),y=null,line="";
+  c.items.forEach(function(it){var yy=Math.round(it.transform[5]);if(y!==null&&Math.abs(yy-y)>3){out.push(line);line=""}y=yy;line+=it.str});
+  out.push(line);if(p%10===0)say("Читаю PDF: "+p+"/"+pdf.numPages);
+ }
+ return out.join("\n");
+}
+function split(text){
+ text=text.replace(/\r/g,"");var re=/^[ \t\u00a0]*Стаття[ \t\u00a0]+(\d+(?:-\d+)?)\.?[ \t\u00a0]*(.*)$/gim,ms=[],m,out=[],seen={};
+ while((m=re.exec(text)))ms.push(m);
+ for(var i=0;i<ms.length;i++){var end=i+1<ms.length?ms[i+1].index:text.length,num=ms[i][1];if(seen[num])continue;seen[num]=1;
+  out.push([num,ms[i][2].trim().replace(/\.$/,""),text.slice(ms[i].index+ms[i][0].length,end).replace(/\n{2,}/g,"\n").trim()||"Стаття втратила чинність (виключена)."])}
+ return out;
+}
+async function importFile(f){
+ say("Читаю файл...");var text="";
+ try{
+  if(/\.pdf$/i.test(f.name))text=await readPdf(f);else{text=await f.text();if(/\.html?$/i.test(f.name))text=text.replace(/<(script|style)[\s\S]*?<\/\1>/gi,"").replace(/<br\s*\/?>|<\/p>|<\/div>|<\/h\d>|<\/li>/gi,"\n").replace(/<[^>]+>/g,"")}
+ }catch(e){say("Не вдалося прочитати файл: "+e.message);return}
+ if(text.replace(/\s/g,"").length<50){say("У файлі немає тексту (схоже на скан). Потрібен PDF з текстом.");return}
+ var arts=split(text),note="";
+ if(!arts.length){arts=[["1","Весь текст",text.trim()]];note=" Слів «Стаття N» не знайдено, збережено як один документ."}
+ var name=prompt("Назва закону/документа:",f.name.replace(/\.[^.]+$/,""))||f.name;
+ var l={code:"Ф"+(Date.now()%100000),name:name,arts:arts};
+ custom.push(l);await kvSet("custom",custom);addLaw(l);cur=l.code;buildTabs();render();
+ say("Додано: «"+name+"», статей: "+arts.length+"."+note);
+}
+/* ШІ */
+function gmodel(){
+ var m=localStorage.getItem("gmodel");if(m)return Promise.resolve(m);
+ return fetch(GB+"models?pageSize=200",{headers:{"x-goog-api-key":gkey()}}).then(function(r){return r.json()}).then(function(j){
+  if(j.error)throw new Error(j.error.message);
+  var bad=["image","tts","live","audio","embed","robotics","computer","thinking","deep","transcribe"];
+  var n=(j.models||[]).filter(function(x){return(x.supportedGenerationMethods||[]).indexOf("generateContent")>-1}).map(function(x){return x.name.replace("models/","")}).filter(function(n){return!bad.some(function(b){return n.indexOf(b)>-1})});
+  var g=n.filter(function(x){return x.indexOf("flash-lite")>-1});if(!g.length)g=n.filter(function(x){return x.indexOf("flash")>-1});
+  if(!g.length)throw new Error("Немає підходящої моделі");g.sort();m=g[g.length-1];localStorage.setItem("gmodel",m);return m});
+}
+function gem(prompt){
+ return gmodel().then(function(m){return fetch(GB+"models/"+m+":generateContent",{method:"POST",headers:{"x-goog-api-key":gkey(),"content-type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.3,maxOutputTokens:1500}})})})
+ .then(function(r){if(r.status===429)throw new Error("429");if(!r.ok)throw new Error("Помилка ШІ "+r.status+" (перевірте ключ)");return r.json()})
+ .then(function(j){return j.candidates[0].content.parts[0].text});
+}
+function hasEx(a){return!!exText(a)}
+async function explainAll(){
+ if(!gkey()){say("Спершу збережіть ключ Gemini.");return}
+ var list=D.filter(function(a){return(cur==="ВСІ"||a[0]===cur)&&!hasEx(a)&&a[3].indexOf("втратила чинність")<0});
+ if(!list.length){say("Для цієї вкладки всі статті вже мають пояснення.");return}
+ stopAll=false;var ok=0,f429=0,i=0;
+ while(i<list.length&&!stopAll){
+  var ch=list.slice(i,i+5),p=ch.map(function(a,n){return"=== СТАТТЯ "+(n+1)+": "+lab(a[0])+", ст. "+a[1]+" "+a[2]+" ===\n"+a[3].slice(0,1800)}).join("\n\n");
+  try{
+   var t=await gem(PROMPT+p),parts=t.split(/^###\s*(\d+)\s*$/m);
+   for(var k=1;k<parts.length-1;k+=2){var a=ch[+parts[k]-1];if(a&&parts[k+1].trim()){UE[a[0]+"|"+a[1]]=parts[k+1].trim();ok++}}
+   await kvSet("ue",UE);f429=0;i+=5;say("Готово пояснень: "+ok+" з "+list.length+" ...");
+  }catch(e){
+   if(e.message==="429"){f429++;if(f429>=3){say("Ліміт вичерпано. Збережено: "+ok+". Повторіть пізніше або завтра.");render();return}say("Ліміт, чекаю 65 с...");await sleep(65000);continue}
+   say(e.message);return;
+  }
+  await sleep(7000);
+ }
+ say((stopAll?"Зупинено. ":"Готово. ")+"Нових пояснень: "+ok);render();
+}
+/* події */
+$("q").addEventListener("input",render);
+$("tb").onclick=function(){var t=$("tools");t.style.display=t.style.display==="block"?"none":"block"};
+$("file").onchange=function(e){var f=e.target.files[0];if(f)importFile(f);e.target.value=""};
+$("ksave").onclick=function(){var v=$("key").value.trim();try{localStorage.setItem("gkey",v);localStorage.removeItem("gmodel")}catch(e){}$("key").value="";say(v?"Ключ збережено на цьому пристрої.":"Ключ видалено.");render()};
+$("all").onclick=explainAll;
+$("stop").onclick=function(){stopAll=true};
+$("clr").onclick=async function(){if(!confirm("Видалити додані файли та пояснення ШІ з цього пристрою?"))return;await kvSet("custom",[]);await kvSet("ue",{});location.reload()};
+$("out").addEventListener("click",async function(e){
  var t=e.target,card=t.closest(".art"),row=t.closest(".row");
- if(row&&!t.closest(".rt")){var nx=row.querySelector(".rt");if(nx)nx.remove();else{var d=document.createElement("div");d.className="rt";d.textContent=D[row.dataset.i][3];row.appendChild(d)}return}
- if(t.dataset.f&&card){var i=Array.prototype.indexOf.call(document.querySelectorAll("#out .art"),card),a=shown[i];if(a){card.querySelector(".t").textContent=a[3];t.remove()}}
+ if(t.classList.contains("ai")){
+  var a=find(t.dataset.k);if(!a)return;t.textContent="Думаю...";
+  try{var r=await gem(PROMPT+"=== СТАТТЯ 1: "+lab(a[0])+", ст. "+a[1]+" "+a[2]+" ===\n"+a[3].slice(0,3000));var x=r.replace(/^###\s*1\s*/,"").trim();UE[t.dataset.k]=x;await kvSet("ue",UE);t.outerHTML=ex(a)}
+  catch(err){t.textContent=err.message==="429"?"Ліміт, спробуйте пізніше":err.message}
+  return;
+ }
+ if(row&&!t.closest(".rt")){var nx=row.querySelector(".rt");if(nx)nx.remove();else{var d=document.createElement("div");d.className="rt";var a2=D[row.dataset.i];d.textContent=a2[3];d.insertAdjacentHTML("beforeend",ex(a2));row.appendChild(d)}return}
+ if(t.dataset.f&&card){var i=Array.prototype.indexOf.call(document.querySelectorAll("#out .art"),card),a3=shown[i];if(a3){card.querySelector(".t").textContent=a3[3];t.remove()}}
  else if(t.dataset.c&&card){try{navigator.clipboard.writeText(card.querySelector(".h").textContent+"\n"+card.querySelector(".t").textContent);t.textContent="Скопійовано"}catch(x){}}
- else if(t.parentNode&&t.parentNode.className==="ex"){document.getElementById("q").value=t.textContent;render()}
 });
-render();
+buildTabs();render();
+kvGet("custom").then(function(c){custom=c||[];custom.forEach(addLaw);return kvGet("ue")}).then(function(u){UE=u||{};buildTabs();render()});
 </script></body></html>
